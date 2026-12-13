@@ -2,3 +2,9 @@ dist
 node_modules
 coverage
 package-lock.json
+.agents/
+.claude/
+.codex/
+rulesets/
+toolchain/
+frontend-accelerator-onboarding/
