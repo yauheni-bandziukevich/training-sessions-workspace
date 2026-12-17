@@ -1,4 +1,5 @@
-import { useRef, useState, type FormEvent } from 'react';
+import { Alert, Button, Paper, TextInput, Title, VisuallyHidden } from '@mantine/core';
+import { useLayoutEffect, useRef, useState, type FormEvent } from 'react';
 import { parseLocalStart } from './trainingSessionHelpers';
 import type { TrainingSession, TrainingSessionsApi } from './trainingSessionsApi';
 
@@ -16,10 +17,20 @@ export function CreateSessionForm({
 }) {
   const titleInput = useRef<HTMLInputElement>(null);
   const startInput = useRef<HTMLInputElement>(null);
+  const heading = useRef<HTMLHeadingElement>(null);
   const saving = useRef(false);
   const [isSaving, setIsSaving] = useState(false);
   const [errors, setErrors] = useState<{ title?: string; start?: string }>({});
   const [saveFailed, setSaveFailed] = useState(false);
+
+  useLayoutEffect(() => {
+    heading.current?.focus();
+  }, []);
+
+  useLayoutEffect(() => {
+    if (errors.title) titleInput.current?.focus();
+    else if (errors.start) startInput.current?.focus();
+  }, [errors]);
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -39,10 +50,7 @@ export function CreateSessionForm({
 
     setErrors({ title: titleError, start: startError });
     setSaveFailed(false);
-    if (titleError || !start || startError) {
-      (titleError ? titleField : startField).focus();
-      return;
-    }
+    if (titleError || !start || startError) return;
 
     saving.current = true;
     setIsSaving(true);
@@ -57,48 +65,58 @@ export function CreateSessionForm({
   }
 
   return (
-    <form id="create-session" aria-labelledby="create-session-heading" onSubmit={submit} noValidate>
-      <h2 id="create-session-heading">New session</h2>
-      <p>
-        <label htmlFor="session-title">Title</label>
-        <br />
-        <input
+    <Paper
+      component="form"
+      id="create-session"
+      aria-labelledby="create-session-heading"
+      className="session-panel"
+      withBorder
+      onSubmit={submit}
+      noValidate
+    >
+      <Title order={2} id="create-session-heading" tabIndex={-1} ref={heading} mb="md">
+        New session
+      </Title>
+      <div className="session-fields">
+        <TextInput
           id="session-title"
           name="title"
+          label="Title"
+          size="md"
           ref={titleInput}
           autoComplete="off"
           required
+          withAsterisk={false}
           disabled={isSaving}
-          aria-invalid={Boolean(errors.title)}
-          aria-describedby={errors.title ? 'title-error' : undefined}
+          error={errors.title}
         />
-        <span id="title-error" role="status" style={{ display: 'block' }}>
-          {errors.title}
-        </span>
-      </p>
-      <p>
-        <label htmlFor="session-start">Start date and time</label>
-        <br />
-        <input
+        <TextInput
           id="session-start"
           name="startsAt"
           type="datetime-local"
+          label="Start date and time"
+          description="Use your local time."
+          inputWrapperOrder={['label', 'input', 'description', 'error']}
+          size="md"
           ref={startInput}
           autoComplete="off"
           required
+          withAsterisk={false}
           disabled={isSaving}
-          aria-invalid={Boolean(errors.start)}
-          aria-describedby={errors.start ? 'start-error' : undefined}
+          error={errors.start}
         />
-        <span id="start-error" role="status" style={{ display: 'block' }}>
-          {errors.start}
-        </span>
-      </p>
-      {saveFailed ? <p role="alert">Couldn’t save the session. Try saving again.</p> : null}
-      <button type="submit" disabled={isSaving}>
-        Save session
-      </button>
-      <span role="status">{isSaving ? ' Saving…' : null}</span>
-    </form>
+      </div>
+      {saveFailed ? (
+        <Alert color="red" mt="md">
+          Couldn’t save the session. Try saving again.
+        </Alert>
+      ) : null}
+      <Button className="session-save" type="submit" size="md" mt="md" disabled={isSaving}>
+        {isSaving ? 'Saving…' : 'Save session'}
+      </Button>
+      <VisuallyHidden role="status">
+        {isSaving ? 'Saving…' : [errors.title, errors.start].filter(Boolean).join(' ')}
+      </VisuallyHidden>
+    </Paper>
   );
 }
