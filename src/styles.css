@@ -36,9 +36,21 @@ body {
   min-height: 10rem;
 }
 
+.session-fields {
+  --mantine-color-error: var(--mantine-color-red-9);
+}
+
 .session-fields input {
   min-width: 0;
   width: 100%;
+}
+
+.session-fields input:not(:focus, :disabled, [aria-invalid='true']) {
+  border-color: var(--mantine-color-gray-6);
+}
+
+.session-fields .mantine-TextInput-description {
+  color: var(--mantine-color-gray-7);
 }
 
 .sessions-workspace :is(button, input, select) {

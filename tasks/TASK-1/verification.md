@@ -11,3 +11,17 @@
 The initial format check passed. A repeat check exited `1` and flagged this report draft. A targeted Prettier write to the report returned `EPERM`. The report was then updated directly.
 
 No manual browser verification was performed.
+
+## Mantine UI and contrast verification
+
+**PASS.** All five checks passed on December 17, 2026. The checks ran from the repository root at `HEAD` `e081ed6`, with the local contrast fixes in `src/styles.css`.
+
+| Command                    | Exit code | Result                                                               |
+| -------------------------- | --------- | -------------------------------------------------------------------- |
+| `npm.cmd run test:run`     | `0`       | Vitest passed all 5 tests in 1 test file.                            |
+| `npm.cmd run typecheck`    | `0`       | `tsc -b` completed without diagnostics.                              |
+| `npm.cmd run lint`         | `0`       | Oxlint completed without diagnostics.                                |
+| `npm.cmd run format:check` | `0`       | All files checked by Prettier passed.                               |
+| `npm.cmd run build`        | `0`       | TypeScript and Vite completed the production build with 949 modules. |
+
+Vitest emitted a Node experimental warning about `localStorage` availability. Browser rendering was outside the scope of this run.
